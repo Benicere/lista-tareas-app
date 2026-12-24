@@ -89,3 +89,7 @@ y [`scripts/appwrite-verify.mjs`](scripts/appwrite-verify.mjs).
 
 La carpeta [`supabase/`](supabase/) queda como **archivo histórico**: son los
 SQL de cuando el backend era Postgres. No se usan desde el 2026-09-11.
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).

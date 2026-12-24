@@ -84,3 +84,7 @@ npm run schema:verify  # real Appwrite config vs the declared schema
 | [scripts/vps/README.md](scripts/vps/README.md) | The reminder trigger on the VPS |
 
 The [`supabase/`](supabase/) folder is kept as history: the SQL from the Postgres era.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
