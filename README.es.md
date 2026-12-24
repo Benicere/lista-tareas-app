@@ -1,10 +1,16 @@
-# Lista de Tareas v3.0
+# Lista · agenda semanal y tareas
 
-App personal de gestión de tareas, checklists y agenda semanal con
-sincronización multi-dispositivo, 100% cloud (sin localStorage para datos
-del dominio).
+[Abrí la app](https://listatareasv3.vercel.app) · [English](README.md) · [Ver lista de tareas](docs/tasks.png) · [![CI](https://github.com/Benicere/lista-tareas-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Benicere/lista-tareas-app/actions/workflows/ci.yml)
 
-**Producción:** https://listatareasv3.vercel.app
+Movés una reunión en el celular mientras tenés la agenda abierta en la compu.
+Antes, una respuesta vieja del servidor podía pisar ese cambio. Documenté
+[cuatro fallas de sincronización](docs/DEBUGGING_SYNC.md) y dejé
+[pruebas de regresión](src/lib/__tests__/syncRaces.test.ts).
+
+![Agenda semanal con eventos de ejemplo por categoría](docs/agenda.png)
+
+Las capturas muestran la interfaz real con datos ficticios. La app guarda tareas,
+listas y eventos en Appwrite y manda recordatorios por Web Push.
 
 ## Features
 
@@ -34,9 +40,19 @@ Upstash Redis (rate limit) · Vercel.
 
 ## Desarrollo
 
+Para los tests unitarios alcanza con Node.js 22, `npm ci` y `npm test`.
+Para correr la app, usá un proyecto de desarrollo de Appwrite. Completá `.env.local` con
+el endpoint (incluido `/v1`), el ID del proyecto, una clave de servidor que permita crear el esquema,
+un secreto JWT propio y los datos de Upstash. Para los avisos configurá también VAPID y el secreto del disparador.
+El test de punta a punta escribe en la base configurada. Usá una base aislada.
+
 ```bash
-npm install
-npm run dev        # requiere .env.local (ver docs/ARQUITECTURA.md)
+npm ci
+cp .env.example .env.local
+# Completá .env.local antes de seguir.
+node scripts/appwrite-schema.mjs
+npm run schema:verify
+npm run dev
 ```
 
 Verificación antes de pushear:

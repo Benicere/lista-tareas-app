@@ -1,11 +1,16 @@
-# Lista de Tareas v3 — tasks, checklists and a weekly planner
+# Lista · weekly planner and task manager
 
-> **Status:** in production, used daily · Reviewed: 24/12/2026 · 🇪🇸 [Español](README.es.md)
->
-> **Live:** https://listatareasv3.vercel.app
+[Open the app](https://listatareasv3.vercel.app) · [Español](README.es.md) · [Task list screenshot](docs/tasks.png) · [![CI](https://github.com/Benicere/lista-tareas-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Benicere/lista-tareas-app/actions/workflows/ci.yml)
 
-A personal task manager with multi-device sync and push reminders. All domain data lives in the
-cloud, nothing in `localStorage`. The interface is in Spanish.
+Move a meeting on your phone while the same week is open on your laptop.
+An old response arriving on the laptop used to undo edits. I traced four different ways
+that could happen and wrote [the debugging log](docs/DEBUGGING_SYNC.md) and
+[regression tests](src/lib/__tests__/syncRaces.test.ts).
+
+![Weekly planner with sample events grouped by category](docs/agenda.png)
+
+Both screenshots use the actual interface with fictional data. The app stores tasks,
+checklists and events in Appwrite and sends reminders through Web Push.
 
 ## Features
 
@@ -41,9 +46,18 @@ boundary: the client never talked to the database directly, before or after.
 
 ## Run it
 
+To run unit tests locally, use Node.js 22, `npm ci` and `npm test`.
+For the full app, use a development Appwrite project. Fill in `.env.local` with the endpoint
+(including `/v1`), project ID, a server key with schema creation permissions, a fresh JWT secret
+and Upstash credentials. Push reminders also need VAPID values and a dispatch secret.
+Use an isolated database for the end-to-end suite because it writes to the configured database.
+
 ```bash
-npm install
-cp .env.example .env.local   # fill in Appwrite, JWT secret, Upstash and VAPID keys
+npm ci
+cp .env.example .env.local
+# Fill in .env.local before continuing.
+node scripts/appwrite-schema.mjs
+npm run schema:verify
 npm run dev
 ```
 
