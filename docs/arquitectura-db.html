@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Base de datos — Lista de Tareas v3.0</title>
+<style>
+  /* ── Tokens (mismos hues que la app: terracota + verde salvia) ─────────── */
+  :root {
+    --bg: #FAFAF6;
+    --card: #FFFFFF;
+    --card-muted: #F4F2EC;
+    --ink: #23272E;
+    --ink-2: #4B5563;
+    --muted: #8A8577;
+    --border: #E5E1D8;
+    --edge: #B9B3A6;
+    --accent: #B8763E;          /* PK / users / énfasis */
+    --accent-soft: #F3E7DB;
+    --teal: #5C8B7B;            /* FK / cascade */
+    --teal-soft: #E4EEEA;
+    --warn: #A65D57;            /* referencia débil */
+    --code-bg: #F0EEE7;
+  }
+  [data-theme="dark"] {
+    --bg: #0F1117;
+    --card: #171A21;
+    --card-muted: #1D212B;
+    --ink: #E7E5DF;
+    --ink-2: #B7BCC6;
+    --muted: #8B8FA3;
+    --border: #2A2F3A;
+    --edge: #4A4F5C;
+    --accent: #CE9260;
+    --accent-soft: #33261B;
+    --teal: #7FAF9D;
+    --teal-soft: #1B2A25;
+    --warn: #C98079;
+    --code-bg: #232733;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 32px 24px 80px;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1290px; margin: 0 auto; }
+
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 6px; }
+  h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); font-size: 14px; margin-top: 4px; max-width: 70ch; }
+  #themeBtn {
+    border: 1px solid var(--border); background: var(--card); color: var(--ink-2);
+    border-radius: 10px; padding: 8px 14px; font-size: 13px; cursor: pointer; flex-shrink: 0;
+  }
+  #themeBtn:hover { border-color: var(--edge); }
+
+  h2 { font-size: 17px; font-weight: 700; margin: 40px 0 4px; }
+  h2 .tag { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-right: 8px; }
+  .h2sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+
+  /* ── ER: lienzo fijo, scrollea horizontal en pantallas chicas ──────────── */
+  .er-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--card-muted); }
+  .er-canvas { position: relative; width: 1250px; height: 1130px; }
+  .er-canvas svg.edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .edges polyline, .edges path { fill: none; stroke: var(--edge); stroke-width: 1.6; }
+  .edges .weak { stroke: var(--warn); stroke-dasharray: 5 4; }
+  .edge-label { font-size: 10.5px; fill: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+  .edge-label.weak { fill: var(--warn); }
+
+  .tbl {
+    position: absolute; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden; font-size: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .tbl.root { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .tbl h3 {
+    font-size: 12.5px; font-weight: 700; padding: 7px 10px; height: 32px;
+    background: var(--card-muted); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tbl.root h3 { background: var(--accent-soft); color: var(--accent); }
+  .tbl ul { list-style: none; padding: 5px 0; }
+  .tbl li {
+    height: 20px; padding: 0 10px; display: flex; align-items: center; gap: 6px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .tbl li .col { color: var(--ink); }
+  .tbl li .typ { color: var(--muted); }
+  .tbl .foot {
+    border-top: 1px dashed var(--border); padding: 3px 10px; height: 18px;
+    font-size: 10px; color: var(--muted); font-family: ui-monospace, Consolas, monospace;
+    display: flex; align-items: center; white-space: nowrap;
+  }
+  .b { font-size: 8.5px; font-weight: 700; border-radius: 4px; padding: 1px 4px; letter-spacing: 0.03em; flex-shrink: 0; }
+  .b.pk { background: var(--accent-soft); color: var(--accent); }
+  .b.fk { background: var(--teal-soft); color: var(--teal); }
+  .b.u  { border: 1px solid var(--border); color: var(--muted); }
+  .b.j  { background: var(--code-bg); color: var(--ink-2); }
+
+  .panel {
+    position: absolute; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; font-size: 11.5px; color: var(--ink-2);
+  }
+  .panel b { color: var(--ink); }
+  .panel .ttl { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .panel code { font-family: ui-monospace, Consolas, monospace; font-size: 10.5px; background: var(--code-bg); border-radius: 4px; padding: 0 4px; }
+  .panel ul { list-style: none; }
+  .panel li { margin: 3px 0; display: flex; gap: 6px; align-items: baseline; }
+  .panel ul.plain li { display: block; margin: 5px 0; }
+
+  /* ── Flujo (dinámica) ──────────────────────────────────────────────────── */
+  .flow { display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; }
+  .fbox {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; flex: 1 1 200px; min-width: 200px; font-size: 12px; color: var(--ink-2);
+  }
+  .fbox h4 { font-size: 13px; color: var(--ink); margin-bottom: 6px; display: flex; align-items: center; gap: 7px; }
+  .fbox h4 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .fbox ul { list-style: none; }
+  .fbox li { margin: 3px 0; padding-left: 12px; position: relative; }
+  .fbox li::before { content: "·"; position: absolute; left: 2px; color: var(--muted); }
+  .fbox code { font-family: ui-monospace, Consolas, monospace; font-size: 10.5px; background: var(--code-bg); border-radius: 4px; padding: 0 4px; }
+  .farrow { display: flex; align-items: center; padding: 0 8px; color: var(--edge); font-size: 20px; }
+  @media (max-width: 1100px) { .farrow { display: none; } }
+
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .cols2 { grid-template-columns: 1fr; } }
+  .card-block {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    font-size: 12.5px; color: var(--ink-2);
+  }
+  .card-block h4 { font-size: 13px; color: var(--ink); margin-bottom: 8px; }
+  .card-block ol { padding-left: 18px; }
+  .card-block ol li, .card-block ul li { margin: 4px 0; }
+  .card-block ul { list-style: none; }
+  .card-block ul li { padding-left: 14px; position: relative; }
+  .card-block ul li::before { content: "✕"; position: absolute; left: 0; color: var(--warn); font-size: 10px; top: 2px; }
+  .card-block ul.ok li::before { content: "✓"; color: var(--teal); }
+  .card-block code { font-family: ui-monospace, Consolas, monospace; font-size: 11px; background: var(--code-bg); border-radius: 4px; padding: 0 4px; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  table.map { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.map th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+  table.map td { padding: 6px 10px; border-bottom: 1px solid var(--border); color: var(--ink-2); }
+  table.map tr:last-child td { border-bottom: none; }
+  table.map code { font-family: ui-monospace, Consolas, monospace; font-size: 11px; background: var(--code-bg); border-radius: 4px; padding: 0 4px; }
+
+  footer { margin-top: 36px; color: var(--muted); font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div style="border:2px solid #d97706;background:#fffbeb;color:#78350f;border-radius:10px;
+              padding:12px 16px;margin-bottom:18px;font-size:14px;line-height:1.55;">
+    <b>Nota del 2026-09-11 — migración a Appwrite.</b>
+    El backend dejó de ser Supabase/Postgres. <b>El modelo de datos (las 7 entidades,
+    sus campos y sus relaciones) sigue siendo exacto</b>, y por eso este diagrama
+    sigue valiendo. Lo que cambió es cómo se implementa:
+    <ul style="margin:8px 0 0 18px;padding:0;">
+      <li><b>Tablas → colecciones</b>, filas → documentos, <code>id</code> uuid → <code>$id</code>.</li>
+      <li><b><code>jsonb</code> → String con JSON serializado</b> (Appwrite no tiene jsonb).
+          <code>subtasks</code>, <code>items</code> y <code>data</code> se (de)serializan en el
+          endpoint: el cliente sigue recibiendo arrays y objetos reales.</li>
+      <li><b>Las FK no existen en Appwrite.</b> La integridad referencial la mantiene el
+          código, no la base.</li>
+      <li><b><code>analyzer_history.id</code></b> era <code>bigint</code> autoincremental;
+          ahora es un <code>$id</code> string.</li>
+      <li><b><code>user_settings</code> tiene 2 campos nuevos:</b> <code>sync_version</code> e
+          <code>sync_writing</code>, que reemplazan la atomicidad que daba Postgres
+          (ver DEBUGGING_SYNC.md, episodio 4).</li>
+      <li><b>No hay transacciones.</b> El bulk upsert es ahora diff sync: se escriben sólo
+          los documentos que cambiaron.</li>
+    </ul>
+  </div>
+
+  <header>
+    <div>
+      <h1>Base de datos — Lista de Tareas v3.0</h1>
+      <p class="sub">Forma (modelo entidad-relación) y dinámica (cómo viajan los datos entre
+      el browser, la API y la base). Fuente de verdad:
+      <code>scripts/appwrite-schema.mjs</code>. Actualizado: 2026-09-15 (agenda).</p>
+    </div>
+    <button id="themeBtn" type="button">🌙 Oscuro</button>
+  </header>
+
+  <!-- ════════════════════════ 1. FORMA (ER) ════════════════════════ -->
+  <h2><span class="tag">1 · Forma</span> Modelo entidad-relación</h2>
+  <p class="h2sub">Todas las tablas cuelgan de <code>users</code> con <code>on delete cascade</code>:
+  borrar un usuario limpia todo lo suyo. La línea punteada es la única relación débil del modelo.</p>
+
+  <div class="er-scroll">
+  <div class="er-canvas">
+
+    <svg class="edges" viewBox="0 0 1250 1130" aria-hidden="true">
+      <!-- tronco desde users (bottom center 625,146) al bus horizontal y=200 -->
+      <polyline points="625,146 625,200"/>
+      <!-- bus horizontal -->
+      <polyline points="15,200 1087,200"/>
+      <!-- users → user_settings (drop x=162 hasta y=230) -->
+      <polyline points="162,200 162,230"/>
+      <!-- users → user_lists (por fuera del borde izquierdo: x=15) -->
+      <polyline points="15,200 15,500 30,500"/>
+      <!-- users → categories (drop x=472) -->
+      <polyline points="472,200 472,230"/>
+      <!-- users → tasks (por el pasillo x=318) -->
+      <polyline points="318,200 318,500 340,500"/>
+      <!-- users → checklists (drop x=797) -->
+      <polyline points="797,200 797,430"/>
+      <!-- users → events (sigue el pasillo x=797 por debajo de checklists) -->
+      <polyline points="797,200 797,760 665,760"/>
+      <!-- users → analyzer_history (drop x=1087) -->
+      <polyline points="1087,200 1087,230"/>
+      <!-- referencia débil: tasks.category ⇢ categories.name (dashed) -->
+      <path class="weak" d="M 630 572 L 650 572 L 650 345 L 605 345"/>
+
+      <!-- cardinalidades -->
+      <text class="edge-label" x="168" y="222">1 : 1 · cascade</text>
+      <text class="edge-label" x="32" y="421">1 : N · cascade</text>
+      <text class="edge-label" x="346" y="418">1 : N · cascade</text>
+      <text class="edge-label" x="478" y="222">1 : N · cascade</text>
+      <text class="edge-label" x="803" y="424">1 : N · cascade</text>
+      <text class="edge-label" x="1093" y="222">1 : N · cascade</text>
+      <text class="edge-label" x="676" y="752">1 : N · cascade</text>
+      <text class="edge-label weak" x="658" y="470" transform="rotate(90 658 470)">TEXT, no FK</text>
+    </svg>
+
+    <!-- users -->
+    <div class="tbl root" style="left:500px; top:24px; width:250px;">
+      <h3>users</h3>
+      <ul>
+        <li><span class="b pk">PK</span><span class="col">id</span><span class="typ">uuid</span></li>
+        <li><span class="b u">U</span><span class="col">email</span><span class="typ">text</span></li>
+        <li><span class="col">password_hash</span><span class="typ">text · bcrypt cost 12</span></li>
+        <li><span class="col">created_at</span><span class="typ">timestamptz</span></li>
+      </ul>
+    </div>
+
+    <!-- user_settings -->
+    <div class="tbl" style="left:30px; top:230px; width:265px;">
+      <h3>user_settings</h3>
+      <ul>
+        <li><span class="b pk">PK</span><span class="b fk">FK</span><span class="col">user_id</span><span class="typ">uuid</span></li>
+        <li><span class="col">dark_mode</span><span class="typ">boolean</span></li>
+        <li><span class="col">accent</span><span class="typ">text</span></li>
+        <li><span class="col">density</span><span class="typ">text</span></li>
+        <li><span class="col">updated_at</span><span class="typ">timestamptz</span></li>
+      </ul>
+      <div class="foot">list_N_name migradas a user_lists</div>
+    </div>
+
+    <!-- user_lists -->
+    <div class="tbl" style="left:30px; top:430px; width:265px;">
+      <h3>user_lists</h3>
+      <ul>
+        <li><span class="b pk">PK</span><span class="b fk">FK</span><span class="col">user_id</span><span class="typ">uuid</span></li>
+        <li><span class="b pk">PK</span><span class="col">list_index</span><span class="typ">smallint · check 1..7</span></li>
+        <li><span class="col">name</span><span class="typ">text</span></li>
+      </ul>
+      <div class="foot">PK compuesta (user_id, list_index)</div>
+    </div>
+
+    <!-- categories -->
+    <div class="tbl" style="left:340px; top:230px; width:265px;">
+      <h3>categories</h3>
+      <ul>
+        <li><span class="b pk">PK</span><span class="col">id</span><span class="typ">uuid</span></li>
+        <li><span class="b fk">FK</span><span class="col">user_id</span><span class="typ">uuid</span></li>
+        <li><span class="col">name</span><span class="typ">text</span></li>
+        <li><span class="col">created_at</span><span class="typ">timestamptz</span></li>
+      </ul>
+      <div class="foot">UNIQUE (user_id, name)</div>
+    </div>
+
+    <!-- tasks -->
+    <div class="tbl" style="left:340px; top:430px; width:290px;">
+      <h3>tasks</h3>
+      <ul>
+        <li><span class="b pk">PK</span><span class="col">id</span><span class="typ">uuid</span></li>
+        <li><span class="b fk">FK</span><span class="col">user_id</span><span class="typ">uuid</span></li>
+        <li><span class="col">text</span><span class="typ">text</span></li>
+        <li><span class="col">completed</span><span class="typ">boolean</span></li>
+        <li><span class="col">failed</span><span class="typ">boolean · excluyente con completed</span></li>
+        <li><span class="col">category</span><span class="typ">text · ⇢ categories.name</span></li>
+        <li><span class="col">priority</span><span class="typ">text · check (critica…baja)</span></li>
+        <li><span class="col">due_date</span><span class="typ">text · dd/MM/yyyy</span></li>
+        <li><span class="col">notes</span><span class="typ">text</span></li>
+        <li><span class="col">list_type</span><span class="typ">text · hoy|mañana|1..7</span></li>
+        <li><span class="col">estimated_time</span><span class="typ">int · minutos</span></li>
+        <li><span class="col">actual_time</span><span class="typ">int · minutos</span></li>
+        <li><span class="col">time_tracking</span><span class="typ">boolean</span></li>
+        <li><span class="col">time_start</span><span class="typ">timestamptz</span></li>
+        <li><span class="b j">jsonb</span><span class="col">subtasks</span><span class="typ">subtareas embebidas</span></li>
+        <li><span class="col">task_order</span><span class="typ">int · orden por lista</span></li>
+        <li><span class="col">expanded</span><span class="typ">boolean</span></li>
+        <li><span class="col">created_at</span><span class="typ">timestamptz</span></li>
+        <li><span class="col">completed_at</span><span class="typ">timestamptz</span></li>
+      </ul>
+      <div class="foot">idx: (user_id) · (user_id, list_type)</div>
+    </div>
+
+    <!-- checklists -->
+    <div class="tbl" style="left:665px; top:430px; width:265px;">
+      <h3>checklists</h3>
+      <ul>
+        <li><span class="b pk">PK</span><span class="col">id</span><span class="typ">uuid</span></li>
+        <li><span class="b fk">FK</span><span class="col">user_id</span><span class="typ">uuid</span></li>
+        <li><span class="col">title</span><span class="typ">text</span></li>
+        <li><span class="col">description</span><span class="typ">text</span></li>
+        <li><span class="col">color</span><span class="typ">text</span></li>
+        <li><span class="b j">jsonb</span><span class="col">items</span><span class="typ">ítems + subtareas</span></li>
+        <li><span class="col">created_at</span><span class="typ">timestamptz</span></li>
+        <li><span class="col">updated_at</span><span class="typ">timestamptz</span></li>
+      </ul>
+      <div class="foot">idx: (user_id)</div>
+    </div>
+
+    <!-- events -->
+    <div class="tbl" style="left:665px; top:760px; width:265px;">
+      <h3>events</h3>
+      <ul>
+        <li><span class="b pk">PK</span><span class="col">id</span><span class="typ">uuid</span></li>
+        <li><span class="b fk">FK</span><span class="col">user_id</span><span class="typ">uuid</span></li>
+        <li><span class="col">title</span><span class="typ">text</span></li>
+        <li><span class="col">date</span><span class="typ">text · yyyy-MM-dd (LOCAL)</span></li>
+        <li><span class="col">start_minutes</span><span class="typ">int · 0..1439 desde 00:00</span></li>
+        <li><span class="col">duration</span><span class="typ">int · minutos</span></li>
+        <li><span class="col">kind</span><span class="typ">enum · fijo|rutina|puntual|social|personal</span></li>
+        <li><span class="col">notes</span><span class="typ">text</span></li>
+        <li><span class="col">repeat</span><span class="typ">enum · none|weekly</span></li>
+        <li><span class="col">repeat_every</span><span class="typ">int · cada N semanas (1 = todas)</span></li>
+        <li><span class="col">repeat_until</span><span class="typ">text · yyyy-MM-dd · "" = sin corte</span></li>
+        <li><span class="col">active</span><span class="typ">bool · on/off de la repetición</span></li>
+        <li><span class="col">created_at</span><span class="typ">timestamptz</span></li>
+        <li><span class="col">updated_at</span><span class="typ">timestamptz</span></li>
+      </ul>
+      <div class="foot">idx: (user_id) · (user_id, date) · un evento semanal = 1 fila, se expande al dibujar</div>
+    </div>
+
+    <!-- analyzer_history -->
+    <div class="tbl" style="left:955px; top:230px; width:265px;">
+      <h3>analyzer_history</h3>
+      <ul>
+        <li><span class="b pk">PK</span><span class="col">id</span><span class="typ">bigint identity</span></li>
+        <li><span class="b fk">FK</span><span class="col">user_id</span><span class="typ">uuid</span></li>
+        <li><span class="col">fecha_archivo</span><span class="typ">text · yyyy-MM-dd</span></li>
+        <li><span class="col">fecha_subida</span><span class="typ">timestamptz</span></li>
+        <li><span class="b j">jsonb</span><span class="col">data</span><span class="typ">DayStats completo</span></li>
+      </ul>
+      <div class="foot">UNIQUE (user_id, fecha_archivo) · idx: (user_id)</div>
+    </div>
+
+    <!-- función SQL -->
+    <div class="panel" style="left:955px; top:430px; width:265px;">
+      <div class="ttl">Función SQL</div>
+      <b><code>create_user_with_settings(email, hash)</code></b>
+      <p style="margin-top:6px;">Transacción única al registrarse: inserta el <b>user</b>,
+      su fila de <b>user_settings</b> y las <b>5 categorías default</b>
+      (Personal, Trabajo, Compras, Salud, Educación). <code>security definer</code>.</p>
+    </div>
+
+    <!-- Permisos -->
+    <div class="panel" style="left:955px; top:590px; width:265px;">
+      <div class="ttl">Permisos de colección</div>
+      <p>Las <b>8 colecciones</b> tienen <b>permisos vacíos</b> y
+      <code>documentSecurity</code> en off: ningún cliente puede leer ni escribir.
+      Es el equivalente al deny-all de las RLS de Postgres.</p>
+      <p style="margin-top:6px;">La API accede con la <b>APPWRITE_API_KEY</b>, que bypasea
+      permisos por diseño — la autorización real es <code>getSession()</code> + filtro por
+      <code>user_id</code> en cada endpoint.</p>
+      <p style="margin-top:6px;">Verificar: <code>npm run schema:verify</code></p>
+    </div>
+
+    <!-- leyenda -->
+    <div class="panel" style="left:665px; top:230px; width:265px;">
+      <div class="ttl">Leyenda</div>
+      <ul>
+        <li><span class="b pk">PK</span> clave primaria</li>
+        <li><span class="b fk">FK</span> → <code>users.id</code>, on delete cascade</li>
+        <li><span class="b u">U</span> restricción UNIQUE</li>
+        <li><span class="b j">jsonb</span> documento embebido (sin tabla hija)</li>
+        <li>línea llena — relación con FK real</li>
+        <li>línea punteada — referencia débil por nombre</li>
+      </ul>
+    </div>
+
+    <div class="panel" style="left:30px; top:640px; width:265px;">
+      <div class="ttl">Decisiones de modelado</div>
+      <ul class="plain">
+        <li><b>Subtareas e ítems van embebidos</b> en jsonb: viajan siempre con su padre, sin joins.</li>
+        <li><b>tasks.category es TEXT</b>, no FK: el rename/borrado de una categoría se propaga por código (PATCH /api/categories). Migrar a FK es deuda opcional.</li>
+        <li><b>due_date</b> (dd/MM/yyyy) y <b>fecha_archivo</b> (yyyy-MM-dd) son text: fechas "de calendario", sin zona horaria.</li>
+      </ul>
+    </div>
+
+  </div>
+  </div>
+
+  <!-- ════════════════════════ 2. DINÁMICA ════════════════════════ -->
+  <h2><span class="tag">2 · Dinámica</span> Cómo viaja un dato del click a Postgres</h2>
+  <p class="h2sub">El browser nunca habla con Supabase: todo pasa por la API de Next.js.
+  La service_role key vive solo en el server.</p>
+
+  <div class="flow">
+    <div class="fbox">
+      <h4><span class="dot"></span>Browser (React)</h4>
+      <ul>
+        <li>Estado optimista en <code>TaskContext</code></li>
+        <li><code>useTaskSync</code>: debounce 600 ms</li>
+        <li>Cookie <code>auth_token</code> httpOnly (JWT 7 días)</li>
+        <li>Sin cliente Supabase, sin localStorage</li>
+      </ul>
+    </div>
+    <div class="farrow">→</div>
+    <div class="fbox">
+      <h4><span class="dot"></span>middleware.ts</h4>
+      <ul>
+        <li>Verifica el JWT de la cookie</li>
+        <li>Todo <code>/api/*</code> protegido por default (allowlist <code>/api/auth/</code>)</li>
+        <li>Sin sesión: API → 401 JSON · páginas → redirect /login</li>
+      </ul>
+    </div>
+    <div class="farrow">→</div>
+    <div class="fbox">
+      <h4><span class="dot"></span>API route (/api/*)</h4>
+      <ul>
+        <li><code>getSession()</code> → userId del JWT</li>
+        <li>Filtra <b>siempre</b> por <code>user_id</code></li>
+        <li>Anti-IDOR: valida ownership de ids antes del upsert</li>
+        <li>Valida tipos, largos y caps de payload</li>
+      </ul>
+    </div>
+    <div class="farrow">→</div>
+    <div class="fbox">
+      <h4><span class="dot"></span>supabaseServer()</h4>
+      <ul>
+        <li><code>SUPABASE_SERVICE_ROLE_KEY</code> (solo server)</li>
+        <li>Bypasea RLS por diseño</li>
+        <li>Fail-fast si falta la key</li>
+      </ul>
+    </div>
+    <div class="farrow">→</div>
+    <div class="fbox">
+      <h4><span class="dot"></span>Postgres (Supabase)</h4>
+      <ul>
+        <li>RLS deny-all para anon/authenticated</li>
+        <li>Bulk upsert (tasks/checklists/events) · upsert por fecha (analyzer)</li>
+        <li>Checks: priority, list_index 1..7</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2><span class="tag">2b · Dinámica</span> Ciclo de sincronización (tasks, checklists y events)</h2>
+  <p class="h2sub">El estado completo del dominio se sube por bulk upsert; los borrados van como
+  DELETEs individuales. Los guards de lectura existen porque ya perdimos datos tres veces sin ellos
+  (<code>docs/DEBUGGING_SYNC.md</code>).</p>
+
+  <div class="cols2">
+    <div class="card-block">
+      <h4>✍️ Escritura (mutación → server)</h4>
+      <ol>
+        <li>Mutación → estado optimista + <code>dirty = true</code></li>
+        <li>Debounce <b>600 ms</b> (los cambios rápidos se agrupan)</li>
+        <li><code>syncNow()</code> se <b>encadena</b> al sync anterior — nunca dos POSTs del mismo dominio en paralelo</li>
+        <li>Payload saneado: <code>order</code> recalculado 0..N por lista, timestamps a ISO (<code>toIsoOrNow</code>), UUIDs validados (<code>ensureUuid</code>)</li>
+        <li><code>POST</code> bulk upsert → si falla: banner de error + <code>dirty = true</code> (reintento)</li>
+        <li>IDs que ya no existen localmente → <code>DELETE ?id=</code> uno por uno; los fallidos se reintentan en el próximo sync</li>
+      </ol>
+      <p class="note">Al cerrar la pestaña con cambios pendientes: <code>navigator.sendBeacon</code>.</p>
+    </div>
+    <div class="card-block">
+      <h4>📥 Lectura (GET de refresh) — guards</h4>
+      <p style="margin-bottom:6px;">La respuesta de un GET se <b>descarta</b> (por dominio) si:</p>
+      <ul>
+        <li>cambió el usuario mientras el GET volaba <code>loadGenRef</code></li>
+        <li>hay cambios locales sin confirmar <code>dirtyRef</code></li>
+        <li>un POST <b>arrancó</b> después de salir el GET <code>postCounterRef</code></li>
+        <li>hay un POST <b>en vuelo</b> en este momento <code>postsInFlightRef</code></li>
+      </ul>
+      <p class="note">Sin el último guard, un GET emitido durante un POST traía estado pre-commit,
+      pisaba lo local y el siguiente flush <b>borraba del server</b> las tareas recién creadas —
+      con todos los requests en 200 (episodio 3). El handler de focus/visibilitychange además
+      tiene throttle de 2 s + candado.</p>
+    </div>
+  </div>
+
+  <h2><span class="tag">2c · Dinámica</span> Qué endpoint toca qué tabla</h2>
+  <div class="card-block" style="padding: 4px 0;">
+    <table class="map">
+      <tr><th>Endpoint</th><th>Métodos</th><th>Tablas</th><th>Notas</th></tr>
+      <tr><td><code>/api/auth/*</code></td><td>POST · GET</td><td><code>users</code>, <code>user_settings</code>, <code>categories</code></td><td>register usa <code>create_user_with_settings()</code>; rate-limit en Upstash Redis</td></tr>
+      <tr><td><code>/api/tasks</code></td><td>GET · POST · DELETE</td><td><code>tasks</code></td><td>bulk upsert del set completo; GET ordena por <code>task_order</code></td></tr>
+      <tr><td><code>/api/checklists</code></td><td>GET · POST · DELETE</td><td><code>checklists</code></td><td>ídem tasks; GET ordena por <code>created_at</code></td></tr>
+      <tr><td><code>/api/categories</code></td><td>GET · POST · PATCH · DELETE</td><td><code>categories</code> + <code>tasks</code></td><td>PATCH (rename) propaga el nuevo nombre a las tasks del usuario</td></tr>
+      <tr><td><code>/api/settings</code></td><td>GET · PATCH</td><td><code>user_settings</code></td><td>whitelist de campos con validación de tipo</td></tr>
+      <tr><td><code>/api/events</code></td><td>GET · POST · DELETE</td><td><code>events</code></td><td>ídem tasks; GET ordena por <code>date</code></td></tr>
+      <tr><td><code>/api/list-names</code></td><td>GET · PATCH</td><td><code>user_lists</code></td><td>upsert por (user_id, list_index)</td></tr>
+      <tr><td><code>/api/analyzer</code></td><td>GET · POST · DELETE</td><td><code>analyzer_history</code></td><td>upsert por (user_id, fecha_archivo): re-subir un día lo reemplaza</td></tr>
+    </table>
+  </div>
+
+  <footer>
+    Generado a partir de <code>supabase/schema.sql</code>, <code>migrate-user-lists.sql</code>,
+    <code>migrate-priority-critica.sql</code>, <code>harden-rls.sql</code>,
+    <code>harden-user-lists-rls.sql</code> y las rutas de <code>src/app/api/</code> ·
+    Lista de Tareas v3.0 · docs/arquitectura-db.html
+  </footer>
+</div>
+
+<script>
+  // Tema: sigue el sistema por default; el toggle fuerza y persiste.
+  const root = document.documentElement;
+  const btn = document.getElementById("themeBtn");
+  const apply = (t) => {
+    root.setAttribute("data-theme", t);
+    btn.textContent = t === "dark" ? "☀️ Claro" : "🌙 Oscuro";
+  };
+  const saved = localStorage.getItem("db-diagram-theme");
+  apply(saved ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  btn.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    localStorage.setItem("db-diagram-theme", next);
+    apply(next);
+  });
+</script>
+</body>
+</html>

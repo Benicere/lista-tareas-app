@@ -1,0 +1,326 @@
+@import "tailwindcss";
+
+/* ─── Design Tokens: Quiet ──────────────────────────────────────────────────── */
+:root {
+  /* Superficies */
+  --surface-page:   #FAFAF6;
+  --surface-card:   #FFFFFF;
+  --surface-muted:  #F0EFE8;
+
+  /* Bordes */
+  --border-default: #ECE9DF;
+  --border-strong:  #E5E2D8;
+  --border-dashed:  #C9C5B5;
+
+  /* Texto */
+  --text-primary:   #111111;
+  --text-secondary: #2C2A27;
+  --text-tertiary:  #5A5750;
+  --text-muted:     #7A7870;
+
+  /* Acento (default indigo) */
+  --accent:         #B8763E;
+
+  /* Estado / prioridad */
+  --priority-critica: #7C3AED;
+  --priority-alta:    #DC2626;
+  --priority-media:   #D97706;
+  --priority-baja:    #9CA3AF;
+  --state-done:     #5C8B7B;
+  --state-overdue:  #DC2626;
+
+  /* Cuarto tramo del objetivo de tiempo ("casi completa"). Token propio y no
+     --priority-baja: ese es gris y rompia la escala rojo→amarillo→X→verde. */
+  --state-almost:   #7FA88A;
+
+  /* Alto de la nav. Es un token y no un número suelto porque el padding-top
+     del contenido TIENE que coincidir: cuando no coincidía (nav mobile de tres
+     filas ~110px contra un pt-[80px] adivinado) el buscador de Tareas quedaba
+     tapado abajo de la barra.
+
+     Es UN token que cambia de valor en el breakpoint, y no dos tokens que cada
+     consumidor elige: con dos, el 768px quedaba escrito en el `md:` de la nav
+     Y en cada media query de acá abajo, y mover el breakpoint en un solo lado
+     desalineaba todo de nuevo. Así el breakpoint vive en un lugar: acá. */
+  --nav-h: 56px;
+
+  /* Tipografías */
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans:  var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono:  var(--font-mono), ui-monospace, monospace;
+}
+
+/* ─── Dark mode tokens ───────────────────────────────────────────────────────── */
+html.dark {
+  --surface-page:   #0F1117;
+  --surface-card:   #1A1D27;
+  --surface-muted:  #232736;
+
+  --border-default: #2A2D3A;
+  --border-strong:  #353849;
+  --border-dashed:  #454860;
+
+  --text-primary:   #F5F4ED;
+  --text-secondary: #E8E5DA;
+  --text-tertiary:  #D4D0C2;
+  --text-muted:     #C5C2B5;
+}
+
+html.dark .q-pill-inactive {
+  background: #232736;
+  color: #C8C4B8;
+  box-shadow: inset 0 0 0 1px #353849;
+}
+html.dark .q-pill-inactive:hover { box-shadow: inset 0 0 0 1px #454860; }
+
+html.dark .q-slot-inactive { background: #232736; color: #C8C4B8; }
+html.dark .q-slot-active   { background: #F0EFE8; color: #0F1117; }
+
+html.dark .q-card       { background: #1A1D27; border-color: #2A2D3A; }
+html.dark .q-card-float { background: #1A1D27; box-shadow: 0 1px 0 #2A2D3A, inset 0 0 0 1px #2A2D3A; }
+
+html.dark .q-row:hover  { background: #1E2130; }
+html.dark .q-check      { border-color: #454860; }
+
+/* ─── Reset base ─────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; color: inherit; }
+
+html { font-size: 16px; }
+
+body {
+  background-color: var(--surface-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Clases utilitarias Quiet ───────────────────────────────────────────────── */
+
+/* Tipografía */
+.q-h1        { font-family: var(--font-serif); font-size: 38px; font-weight: 400; letter-spacing: -0.8px; line-height: 1.1; color: var(--text-primary); }
+.q-h2        { font-family: var(--font-serif); font-size: 28px; font-weight: 400; letter-spacing: -0.5px; color: var(--text-primary); }
+.q-title     { font-family: var(--font-serif); font-size: 17px; font-weight: 400; letter-spacing: -0.2px; color: var(--text-primary); }
+.q-body      { font-family: var(--font-serif); font-size: 14px; font-weight: 400; line-height: 1.55; color: var(--text-secondary); }
+.q-label     { font-family: var(--font-sans);  font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+.q-label-bold{ font-family: var(--font-sans);  font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.q-meta      { font-family: var(--font-mono);  font-size: 12px; font-weight: 500; color: var(--text-tertiary); }
+.q-eyebrow   { font-family: var(--font-mono);  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); }
+.q-num       { font-family: var(--font-mono);  font-size: 13px; font-weight: 700; color: var(--text-primary); }
+
+/* Superficies */
+.q-surface   { background: var(--surface-page); }
+.q-card      { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: 12px; color: var(--text-primary); }
+.q-card-float{ background: var(--surface-card); box-shadow: 0 1px 0 var(--border-default), inset 0 0 0 1px var(--border-default); border-radius: 14px; color: var(--text-primary); }
+
+/* Pills de la BucketBar */
+.q-pill {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.15s, color 0.15s;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.q-pill-inactive {
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.q-pill-inactive:hover { box-shadow: inset 0 0 0 1px #C9C5B5; }
+.q-pill-active {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+/* Slot numérico 1-7 */
+.q-slot {
+  height: 34px;
+  min-width: 34px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.15s, color 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.q-slot-inactive { background: var(--surface-muted); color: var(--text-secondary); }
+.q-slot-active   { background: var(--text-primary);  color: var(--surface-page); }
+
+/* Filas de tareas */
+.q-row {
+  display: flex;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-default);
+  align-items: flex-start;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.q-row:hover { background: #FAFAF0; }
+.q-row-compact { padding: 10px 0; }
+.q-row-selected {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-radius: 8px;
+  border-bottom-color: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent);
+  padding-left: 8px;
+  padding-right: 8px;
+  margin: 0 -8px;
+}
+
+/* Check circular */
+.q-check {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-dashed);
+  background: transparent;
+  cursor: pointer;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFF;
+  font-size: 12px;
+  transition: background 0.12s, border-color 0.12s;
+}
+.q-check-done {
+  background: var(--state-done);
+  border-color: var(--state-done);
+}
+
+/* Dot de prioridad */
+.q-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  margin-top: 7px;
+}
+
+/* Toast */
+.q-toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text-primary);
+  color: var(--surface-page);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  z-index: 9999;
+  animation: toast-in 0.2s ease;
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ─── Clases semánticas reutilizables (reemplazan ternarios darkMode en JSX) ─── */
+
+/* Contenedores / inputs */
+.q-input {
+  background: var(--surface-muted);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.15s;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  width: 100%;
+  padding: 10px 12px;
+}
+.q-input::placeholder { color: var(--text-muted); }
+.q-input:focus        { border-color: var(--border-dashed); }
+
+/* Fila de item (categoría, estadística, etc.) */
+.q-item {
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Chip pequeño (prioridad, lista, categoría inline en Task) */
+.q-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  border: none;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.q-chip:hover { background: var(--border-default); }
+
+/* Botón icon discreto (navbar, controles) */
+.q-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-tertiary);
+  transition: background 0.12s, color 0.12s;
+}
+.q-icon-btn:hover         { background: var(--surface-muted); color: var(--text-primary); }
+.q-icon-btn:disabled      { opacity: 0.3; cursor: not-allowed; }
+
+/* Divider vertical */
+.q-divider { width: 1px; height: 18px; background: var(--border-default); flex-shrink: 0; }
+
+/* Espacio que le deja el contenido a la nav fija.
+   Deriva del MISMO token que le da altura a la barra: si el padding se
+   escribe como un número aparte, tarde o temprano deja de coincidir y la nav
+   tapa el primer elemento de la sección (le pasó al buscador de Tareas en
+   mobile, donde la nav medía ~110px y el contenido arrancaba en 80px). */
+@media (min-width: 768px) { :root { --nav-h: 64px; } }
+
+.q-app-pad { padding-top: calc(var(--nav-h) + 20px); }
+
+/* Banner de error de sync: va justo debajo de la nav fija, del mismo token.
+   Es `fixed`, así que flota sobre el contenido y no empuja el layout. */
+.q-banner-top { top: calc(var(--nav-h) + 4px); }
+
+/* Panel expandido dentro de una tarea */
+.q-panel {
+  border-top: 1px solid var(--border-default);
+  padding-top: 16px;
+  margin-top: 12px;
+}
+
+/* Scrollbar sutil */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-dashed); }

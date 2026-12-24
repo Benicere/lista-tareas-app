@@ -1,0 +1,70 @@
+{
+  "tasks": [
+    {
+      "id": "task-ejemplo-1",
+      "text": "Revisar emails importantes",
+      "completed": false,
+      "failed": false,
+      "category": "Trabajo",
+      "priority": "alta",
+      "dueDate": "15/01/2024",
+      "notes": "Revisar emails de clientes pendientes",
+      "createdAt": "2024-01-15T09:00:00.000Z",
+      "completedAt": null,
+      "subtasks": [],
+      "expanded": false,
+      "order": 0,
+      "listType": "hoy"
+    },
+    {
+      "id": "task-ejemplo-2",
+      "text": "Hacer ejercicio",
+      "completed": true,
+      "failed": false,
+      "category": "Salud",
+      "priority": "media",
+      "dueDate": null,
+      "notes": "30 minutos de cardio",
+      "createdAt": "2024-01-15T08:00:00.000Z",
+      "completedAt": "2024-01-15T08:30:00.000Z",
+      "subtasks": [],
+      "expanded": false,
+      "order": 1,
+      "listType": "hoy"
+    }
+  ],
+  "checklists": [
+    {
+      "id": "checklist-ejemplo-1",
+      "title": "Preparación para Viaje",
+      "description": "Cosas que necesito antes de viajar",
+      "items": [
+        {
+          "id": "item-1",
+          "text": "Hacer maleta",
+          "completed": false,
+          "createdAt": "2024-01-15T12:00:00.000Z"
+        },
+        {
+          "id": "item-2",
+          "text": "Confirmar reserva de hotel",
+          "completed": true,
+          "createdAt": "2024-01-15T12:01:00.000Z"
+        }
+      ],
+      "createdAt": "2024-01-15T12:00:00.000Z",
+      "updatedAt": "2024-01-15T12:01:00.000Z",
+      "color": "#F59E0B"
+    }
+  ],
+  "categories": [
+    "Personal",
+    "Trabajo", 
+    "Compras",
+    "Salud",
+    "Educación",
+    "Viajes"
+  ],
+  "exportDate": "2024-01-15T12:00:00.000Z",
+  "version": "1.0"
+}
