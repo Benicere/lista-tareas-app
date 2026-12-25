@@ -24,7 +24,7 @@ coincidir con el pico del bot.
 
 ## Instalación
 
-Todo como `botuser` (o el usuario que uses). **No hace falta root.**
+Todo como `deploy` (o el usuario que uses). **No hace falta root.**
 
 ### 1. Copiar el script
 
@@ -136,7 +136,7 @@ como:
 ## Instalado
 
 Corriendo desde el **2026-09-16** en el droplet (`$VPS_HOST`, usuario
-`botuser`), en `~/lista-tareas-push/`. Cron cada minuto (era cada 2 hasta el
+`deploy`), en `~/lista-tareas-push/`. Cron cada minuto (era cada 2 hasta el
 2026-09-16).
 
 Medido ahí: **22 MB de pico durante 0,7 segundos**. El presupuesto que había
